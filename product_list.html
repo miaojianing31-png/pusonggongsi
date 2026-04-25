@@ -1,0 +1,368 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>产品中心 | 唐山甫松商贸有限公司</title>
+    <style>
+        :root { --primary-color: #004a99; --accent-color: #d32f2f; --bg-light: #f4f7f9; }
+        body { font-family: "Microsoft YaHei", sans-serif; margin: 0; background: var(--bg-light); color: #333; }
+        
+        header { background: #fff; padding: 10px 5%; display: flex; justify-content: space-between; align-items: center; box-shadow: 0 2px 10px rgba(0,0,0,0.1); position: sticky; top: 0; z-index: 1000; }
+        .logo-container { display: flex; align-items: center; text-decoration: none; color: var(--primary-color); }
+        .logo-container img { height: 45px; margin-right: 12px; }
+        nav a { color: #333; margin-left: 20px; text-decoration: none; font-weight: bold; }
+
+        .search-section { background: white; padding: 25px 5%; display: flex; justify-content: center; border-bottom: 1px solid #ddd; }
+        .search-box { width: 100%; max-width: 700px; display: flex; position: relative; }
+        .search-box input { width: 100%; padding: 15px 25px; border: 2px solid var(--primary-color); border-radius: 30px; outline: none; font-size: 1rem; box-shadow: 0 4px 15px rgba(0,74,153,0.1); }
+        .search-box button { position: absolute; right: 8px; top: 8px; bottom: 8px; background: var(--primary-color); color: white; border: none; padding: 0 25px; border-radius: 25px; cursor: pointer; font-weight: bold; }
+
+        .product-main { display: flex; padding: 40px 5%; max-width: 1400px; margin: 0 auto; gap: 30px; }
+        
+        .sidebar { width: 260px; flex-shrink: 0; }
+        .filter-group { background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); position: sticky; top: 100px; }
+        .filter-group h4 { margin-top: 0; color: var(--primary-color); border-bottom: 2px solid var(--primary-color); padding-bottom: 10px; margin-bottom: 15px; }
+        .filter-list { list-style: none; padding: 0; }
+        .filter-list li { padding: 12px 15px; border-bottom: 1px solid #eee; cursor: pointer; transition: 0.3s; border-radius: 6px; margin-bottom: 5px; }
+        .filter-list li:hover, .filter-list li.active { background: var(--primary-color); color: white; transform: translateX(5px); }
+
+        .product-content { flex-grow: 1; }
+        .product-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 30px; }
+        
+        .product-card { background: white; border-radius: 15px; overflow: hidden; border: 1px solid #eee; display: flex; flex-direction: column; transition: 0.3s; }
+        .product-card:hover { transform: translateY(-8px); box-shadow: 0 15px 30px rgba(0,0,0,0.12); border-color: var(--primary-color); }
+        
+        .card-img { height: 250px; padding: 20px; display: flex; align-items: center; justify-content: center; background: #fff; }
+        .card-img img { max-height: 100%; max-width: 100%; object-fit: contain; }
+        
+        .card-info { padding: 25px; flex-grow: 1; display: flex; flex-direction: column; }
+        .tag { font-size: 0.75rem; background: #e3f2fd; color: var(--primary-color); padding: 4px 10px; border-radius: 4px; font-weight: bold; margin-bottom: 12px; width: fit-content; }
+        .card-info h3 { font-size: 1.2rem; margin: 0 0 12px 0; color: #333; line-height: 1.4; }
+        .card-info h3 span { color: var(--accent-color); }
+        
+        .specs { font-size: 0.9rem; color: #666; margin-bottom: 20px; flex-grow: 1; }
+        .specs p { margin: 5px 0; }
+
+        .btn-detail { display: block; text-align: center; background: var(--primary-color); color: white; text-decoration: none; padding: 12px; border-radius: 8px; font-weight: bold; transition: 0.3s; }
+        .btn-detail:hover { background: #003366; box-shadow: 0 5px 15px rgba(0,74,153,0.3); }
+
+        footer { background: #222; color: #fff; text-align: center; padding: 40px; margin-top: 60px; }
+
+        @media (max-width: 900px) { .product-main { flex-direction: column; } .sidebar { width: 100%; } .filter-group { position: static; } }
+    </style>
+</head>
+<body>
+
+<header>
+    <a href="index.html" class="logo-container">
+        <img src="images/pslogo.jpg" alt="Logo">
+        <div style="font-weight: bold; font-size: 1.3rem;">唐山甫松商贸</div>
+    </a>
+    <nav>
+        <a href="index.html">首页</a>
+        <a href="product_list.html" style="color: var(--primary-color);">产品中心</a>
+        <a href="contact.html">联系我们</a>
+    </nav>
+</header>
+
+<div class="search-section">
+    <div class="search-box">
+        <input type="text" id="productSearch" placeholder="搜索型号、名称或用途（如：587、修补、密封）..." onkeyup="filterProducts()">
+        <button onclick="filterProducts()">搜索</button>
+    </div>
+</div>
+
+<main class="product-main">
+    <aside class="sidebar">
+        <div class="filter-group">
+            <h4>品牌筛选</h4>
+            <ul class="filter-list" id="brandFilter">
+                <li class="active" onclick="filterBrand('全部', this)">全部产品汇总</li>
+                <li onclick="filterBrand('甫松', this)">甫松 FUSONG / FSATK</li>
+                <li onclick="filterBrand('天朔', this)">天朔 TIANSHUO</li>
+                <li onclick="filterBrand('卫仕力', this)">卫仕力 WEISHILI</li>
+                <li onclick="filterBrand('英淼', this)">英淼 YINGMIAO</li>
+            </ul>
+        </div>
+    </aside>
+
+    <section class="product-content">
+        <div class="product-grid" id="productGrid">
+            
+            <div class="product-card" data-brand="甫松">
+                <div class="card-img"><img src="images/psatkFS5965.jpg" alt="FSATK 5965"></div>
+                <div class="card-info">
+                    <span class="tag">甫松凹凸可 | 红色</span>
+                    <h3>平面密封胶 <span>FSATK 5965(IV)</span></h3>
+                    <div class="specs">
+                        <p>耐温：-60℃ ~ 300℃ (瞬时350℃)</p>
+                        <p>用途：高性能发动机、齿轮箱平面密封</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="甫松">
+                <div class="card-img"><img src="images/psatkFS5875.jpg" alt="FSATK 5875"></div>
+                <div class="card-info">
+                    <span class="tag">甫松凹凸可 | 蓝色</span>
+                    <h3>平面密封剂 <span>FSATK 5875(III)</span></h3>
+                    <div class="specs">
+                        <p>耐温：-60℃ ~ 260℃，耐溶剂性能优异</p>
+                        <p>用途：泵、法兰、各类机械接合面</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="甫松">
+                <div class="card-img"><img src="images/psatkFS5865.jpg" alt="FSATK 5865"></div>
+                <div class="card-info">
+                    <span class="tag">甫松凹凸可 | 黑色</span>
+                    <h3>平面密封胶 <span>FSATK 5865(II)</span></h3>
+                    <div class="specs">
+                        <p>最大填充间隙：6.0mm，快速固化</p>
+                        <p>用途：大间隙结合面、汽车底盘件密封</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="甫松">
+                <div class="card-img"><img src="images/psD586.png" alt="D586"></div>
+                <div class="card-info">
+                    <span class="tag">甫松系列 | 免垫片</span>
+                    <h3>免垫密封黑胶 <span>D586</span></h3>
+                    <div class="specs">
+                        <p>规格：55g/支，抗振动、耐老化</p>
+                        <p>用途：各类机件接合面长效防漏</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="甫松">
+                <div class="card-img"><img src="images/psDT12.png" alt="DT12"></div>
+                <div class="card-info">
+                    <span class="tag">甫松系列 | 金属修复</span>
+                    <h3>钢质修补剂 <span>DT12</span></h3>
+                    <div class="specs">
+                        <p>配比：4:1，固化后可机加工、钻孔</p>
+                        <p>用途：修复铸钢件气孔、裂纹、磨损</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="甫松">
+                <div class="card-img"><img src="images/psFS-602s.png" alt="FS-602s"></div>
+                <div class="card-info">
+                    <span class="tag">甫松系列 | 电泳专用</span>
+                    <h3>高温导电修补剂 <span>FS-602S</span></h3>
+                    <div class="specs">
+                        <p>耐电泳高温，导电性能稳定</p>
+                        <p>用途：电泳涂装工艺前的金属表面修复</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="甫松">
+                <div class="card-img"><img src="images/psFS1767.png" alt="FS1767"></div>
+                <div class="card-info">
+                    <span class="tag">甫松系列 | 润滑防卡</span>
+                    <h3>高温抗咬合剂 <span>1767</span></h3>
+                    <div class="specs">
+                        <p>防止高温下螺栓咬合、锈死</p>
+                        <p>用途：锅炉、排气管螺栓等极端环境</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="天朔">
+                <div class="card-img"><img src="images/TS587.png" alt="TS587"></div>
+                <div class="card-info">
+                    <span class="tag">天朔系列 | 硅橡胶</span>
+                    <h3>平面密封胶 <span>TS587</span></h3>
+                    <div class="specs">
+                        <p>耐温：-54℃至260℃，蓝色半透明</p>
+                        <p>用途：内燃机平面密封、耐油防震</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="天朔">
+                <div class="card-img"><img src="images/TS921.png" alt="TS921"></div>
+                <div class="card-info">
+                    <span class="tag">天朔系列 | 快速修补</span>
+                    <h3>快速橡胶修补剂 <span>TS921</span></h3>
+                    <div class="specs">
+                        <p>420g/套，韧性强，与橡胶结合力高</p>
+                        <p>用途：输送带、轮胎、胶管破损快速修复</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="天朔">
+                <div class="card-img"><img src="images/TS101-1.png" alt="TS101-1"></div>
+                <div class="card-info">
+                    <span class="tag">天朔系列 | 金属修复</span>
+                    <h3>铸造缺陷修补剂 <span>TS101-1</span></h3>
+                    <div class="specs">
+                        <p>500g/套，填充砂眼、气孔专用</p>
+                        <p>用途：通用型金属修复材料</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="天朔">
+                <div class="card-img"><img src="images/TS-602S.png" alt="TS-602S"></div>
+                <div class="card-info">
+                    <span class="tag">天朔系列 | 导电修补</span>
+                    <h3>电泳导电金属修补剂 <span>TS-602S</span></h3>
+                    <div class="specs">
+                        <p>配比：6:1，固化后导电效果好</p>
+                        <p>用途：电泳零部件表面坑洞修复</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="天朔">
+                <div class="card-img"><img src="images/TS363.png" alt="TS363"></div>
+                <div class="card-info">
+                    <span class="tag">天朔系列 | 输送带</span>
+                    <h3>输送带快速修补胶 <span>TS363</span></h3>
+                    <div class="specs">
+                        <p>85g/支，抗拉强度高，耐磨性强</p>
+                        <p>用途：输送带裂口现场紧急粘接</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="天朔">
+                <div class="card-img"><img src="images/TS-406.png" alt="TS-406"></div>
+                <div class="card-info">
+                    <span class="tag">天朔系列 | 工业修补</span>
+                    <h3>工业修补剂 <span>TS-406</span></h3>
+                    <div class="specs">
+                        <p>通用型、硬度高，耐磨损</p>
+                        <p>用途：机械零件、轴颈等关键部位修复</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="天朔">
+                <div class="card-img"><img src="images/TS-1321.png" alt="TS-1321"></div>
+                <div class="card-info">
+                    <span class="tag">天朔系列 | 搪瓷修复</span>
+                    <h3>搪瓷反应釜修补剂 <span>TS-1321</span></h3>
+                    <div class="specs">
+                        <p>耐强酸强碱，附着力极强</p>
+                        <p>用途：针对搪瓷设备爆瓷、磨损精准修复</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="卫仕力">
+                <div class="card-img"><img src="images/wlsWP9001.png" alt="WP9001"></div>
+                <div class="card-info">
+                    <span class="tag">卫仕力 | 皮带胶</span>
+                    <h3>冷粘型皮带胶 <span>WP9001</span></h3>
+                    <div class="specs">
+                        <p>规格：4.5kg/桶，阻燃型设计</p>
+                        <p>用途：输送带接头粘接、大面积修补</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="卫仕力">
+                <div class="card-img"><img src="images/wslV-936.png" alt="V-936"></div>
+                <div class="card-info">
+                    <span class="tag">卫仕力 | 滚筒包胶</span>
+                    <h3>双组份橡胶粘接剂 <span>V-936</span></h3>
+                    <div class="specs">
+                        <p>规格：800g，附着力极高</p>
+                        <p>用途：橡胶滚筒冷包胶、工业密封粘接</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="卫仕力">
+                <div class="card-img"><img src="images/wlsVS-2131B.jpg" alt="VS-2131B"></div>
+                <div class="card-info">
+                    <span class="tag">卫仕力 | 快速硫化</span>
+                    <h3>阻燃型冷粘修补胶 <span>VS-2131B</span></h3>
+                    <div class="specs">
+                        <p>快速固化，满足高强度抗磨损要求</p>
+                        <p>用途：现场快速修复破损输送带</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+            <div class="product-card" data-brand="英淼">
+                <div class="card-img"><img src="images/ymTC-596.png" alt="TC-596"></div>
+                <div class="card-info">
+                    <span class="tag">英淼 | 高延伸</span>
+                    <h3>硅橡胶平面密封胶 <span>TC-596</span></h3>
+                    <div class="specs">
+                        <p>高柔韧弹性，适应大幅形变</p>
+                        <p>用途：复杂机械接合面、室温硫化密封</p>
+                    </div>
+                    <a href="contact.html" class="btn-detail">咨询采购</a>
+                </div>
+            </div>
+
+        </div>
+    </section>
+</main>
+
+<script>
+    function filterProducts() {
+        let input = document.getElementById('productSearch').value.toUpperCase();
+        let cards = document.getElementsByClassName('product-card');
+        let currentBrand = document.querySelector('.filter-list li.active').innerText.split(' ')[0];
+
+        for (let i = 0; i < cards.length; i++) {
+            let title = cards[i].querySelector('h3').innerText.toUpperCase();
+            let brand = cards[i].getAttribute('data-brand');
+            
+            let matchesSearch = title.indexOf(input) > -1;
+            let matchesBrand = (currentBrand === '全部' || brand === currentBrand);
+
+            if (matchesSearch && matchesBrand) {
+                cards[i].style.display = "";
+            } else {
+                cards[i].style.display = "none";
+            }
+        }
+    }
+
+    function filterBrand(brandName, element) {
+        let listItems = document.getElementById('brandFilter').getElementsByTagName('li');
+        for (let item of listItems) item.classList.remove('active');
+        element.classList.add('active');
+        
+        // 品牌切换后触发一次搜索过滤，保证搜索框内容依然生效
+        filterProducts();
+    }
+</script>
+
+<footer>
+    <p>© 2026 唐山甫松商贸有限公司 | 官方网址：www.psglue.com</p>
+    <p>咨询热线：400-850-6001 | 负责人微信见“联系我们”</p>
+</footer>
+
+</body>
+</html>
